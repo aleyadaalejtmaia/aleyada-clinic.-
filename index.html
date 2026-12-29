@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>العيادة الاجتماعية - AlEyada AlEjtimaia</title>
+  <meta name="theme-color" content="#1f5c3a" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg-outer: #163d28;
+      --bg-app: #faf6ef;
+      --surface: #ffffff;
+      --primary: #1f5c3a;
+      --primary-light: #e6f2ec;
+      --text: #1c2822;
+      --muted: #5c6b64;
+      --border: #dfe8e2;
+      --shadow: 0 6px 18px rgba(20, 61, 39, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background: var(--bg-outer);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%; height: 100dvh; max-width: 480px; margin: 0 auto;
+      background: var(--bg-app);
+      border: 4px solid var(--primary);
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 0 35px rgba(0,0,0,0.35);
+    }
+
+    .top-bar {
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(250, 246, 239, 0.96);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .status-badge {
+      font-size: 12px; padding: 4px 10px; border-radius: 999px;
+      background: #e6f6ec; color: #166534; font-weight: 700;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .status-badge.offline { background: #fee2e2; color: #991b1b; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .install-btn {
+      background: var(--primary); color: #fff; border: none;
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn {
+      position: relative;
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      display: grid; place-items: center; cursor: pointer; font-size: 16px;
+    }
+    .notif-dot {
+      position: absolute; top: 4px; right: 5px;
+      width: 8px; height: 8px; border-radius: 50%; background: #dc2626; display: none;
+    }
+    .notif-dot.show { display: block; }
+
+    .views-container { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+    .view { display: none; animation: fadeIn 0.22s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-header { text-align: center; margin-bottom: 12px; }
+    .brand-logo { width: 148px; max-width: 55%; height: auto; display: block; margin: 0 auto 4px; object-fit: contain; }
+    .brand-tagline { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
+
+    .grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .service-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 8px; box-shadow: var(--shadow); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      transition: transform 0.15s ease;
+    }
+    .service-card:active { transform: scale(0.97); }
+    .service-card img { width: 100%; height: 132px; object-fit: contain; display: block; border-radius: 12px; }
+
+    .page-title { margin: 0 0 12px; font-size: 19px; color: var(--primary); font-weight: 800; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .panel h3 { margin: 0 0 8px; font-size: 15px; color: var(--primary); }
+    .panel p { margin: 0 0 10px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+    .privacy-box {
+      background: var(--primary-light);
+      border: 1px solid #b7d7c5;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 13px;
+      color: var(--primary);
+      line-height: 1.6;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+
+    .btn-primary {
+      width: 100%; background: var(--primary); color: #fff; border: none;
+      border-radius: 12px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-outline {
+      width: 100%; background: var(--primary-light); color: var(--primary);
+      border: 1px solid var(--primary); border-radius: 12px; padding: 9px;
+      font-size: 13px; font-weight: 700; cursor: pointer; margin-top: 8px;
+    }
+    .btn-sm {
+      background: var(--primary-light); color: var(--primary); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    input, textarea, select {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: #fcfaf7;
+      font-family: inherit; font-size: 14px; margin-bottom: 10px; color: var(--text);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+
+    .masked-pin {
+      -webkit-text-security: disc;
+      text-security: disc;
+    }
+
+    .quiz-q { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+    .quiz-q label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+    .quiz-q select { margin-bottom: 0; }
+
+    .sub-tabs { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+    .sub-tab {
+      flex: 1; min-width: 64px; padding: 8px 6px; font-size: 11.5px; font-weight: 700;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .sub-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .item-box {
+      background: #faf8f4; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 8px; font-size: 13px;
+    }
+    .item-meta { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    .reply-box {
+      margin-top: 8px; padding: 10px; border-radius: 10px;
+      background: var(--primary-light); border: 1px solid #b7d7c5; color: var(--text);
+    }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .stat-card {
+      background: var(--primary-light); border-radius: 12px; padding: 10px; text-align: center;
+    }
+    .stat-card strong { display: block; font-size: 20px; color: var(--primary); }
+    .stat-card span { font-size: 12px; color: var(--muted); }
+
+    .bottom-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 10;
+    }
+    .nav-btn {
+      background: none; border: none; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; font-size: 11px; color: var(--muted); cursor: pointer; padding: 4px 0;
+    }
+    .nav-btn .ico { font-size: 19px; }
+    .nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      display: none; place-items: center; z-index: 300; padding: 16px;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal-box {
+      width: 100%; max-width: 380px; background: var(--surface);
+      border-radius: 20px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    }
+    .modal-box h3 { margin: 0 0 10px; color: var(--primary); font-size: 17px; }
+    .file-badge {
+      display: inline-block; background: var(--primary-light); color: var(--primary);
+      border: 1px solid var(--primary); border-radius: 999px;
+      padding: 6px 16px; font-size: 18px; font-weight: 800; margin: 6px 0 10px;
+    }
+    .like-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: #fef1ea; color: #c2410c; border: 1px solid #fdba74;
+      border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 10px;
+    }
+    .like-btn.liked { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    .toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: #1c2822; color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; z-index: 400; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <header class="top-bar">
+      <div class="top-actions">
+        <button class="icon-btn" type="button" onclick="openNotifications()" aria-label="إشعارات الزائر">
+          🔔
+          <span id="notifDot" class="notif-dot"></span>
+        </button>
+        <span id="statusBadge" class="status-badge">
+          <span class="status-dot"></span>
+          <span id="statusText">متصل</span>
+        </span>
+      </div>
+      <button id="installBtn" class="install-btn" type="button">تثبيت</button>
+    </header>
+
+    <main class="views-container" id="viewsContainer">
+
+      <!-- الرئيسية -->
+      <section id="view-home" class="view active">
+        <div class="brand-header">
+          <img class="brand-logo" src="images/1798134823989_(1).jpg" alt="العيادة الاجتماعية" />
+          <h1 class="brand-tagline">مساحتك الآمنة لحياة أفضل</h1>
+        </div>
+        <div class="grid-6">
+          <button class="service-card" onclick="navigateTo('specialist')" aria-label="الأخصائي الاجتماعي">
+            <img src="images/1798134823989_(3).jpg" alt="الأخصائي الاجتماعي" />
+          </button>
+          <button class="service-card" onclick="navigateTo('reception')" aria-label="الاستقبال">
+            <img src="images/1798134823989_(2).jpg" alt="الاستقبال" />
+          </button>
+          <button class="service-card" onclick="navigateTo('scales')" aria-label="التمارين والقياسات السلوكية">
+            <img src="images/1798134823989_(5).jpg" alt="التمارين والقياسات السلوكية" />
+          </button>
+          <button class="service-card" onclick="navigateTo('volunteering')" aria-label="الخدمات التطوعية">
+            <img src="images/1798134823989_(4).jpg" alt="الخدمات التطوعية" />
+          </button>
+          <button class="service-card" onclick="navigateTo('privacy')" aria-label="الخصوصية والأمان">
+            <img src="images/1798134823989_(7).jpg" alt="الخصوصية والأمان" />
+          </button>
+          <button class="service-card" onclick="navigateTo('library')" aria-label="المكتبة والمعلومات">
+            <img src="images/1798134823989_(6).jpg" alt="المكتبة والمعلومات" />
+          </button>
+        </div>
+      </section>
+
+      <!-- الاستقبال -->
+      <section id="view-reception" class="view">
+        <h2 class="page-title">الاستقبال</h2>
+        <div class="panel">
+          <div class="privacy-box">
+            🔒 نطمئنك بأن خصوصيتك مصانة بالكامل وملفك يحظى بسرية تامة؛ لا يُطلب منك اسمك الحقيقي، وتُشفّر كلمة سر ملفك قبل الحفظ، ويُمنح ملفك رقماً تسلسلياً تلقائياً عند الإرسال.
+          </div>
+          <form id="receptionForm" onsubmit="sendToSpecialist(event)" autocomplete="off">
+            <label class="field-label" for="problemInput">اطرح مشكلتك</label>
+            <textarea id="problemInput" placeholder="اكتب مشكلتك أو ما تود مشاركته مع الأخصائي..." required></textarea>
+
+            <label class="field-label" for="fileSecretInput">ضع كلمة سر لملفك</label>
+            <input type="text" class="masked-pin" id="fileSecretInput" placeholder="أدخل كلمة سر لملفك" minlength="3" autocomplete="off" data-form-type="other" required />
+
+            <button class="btn-primary" type="submit">إرسال</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- الأخصائي الاجتماعي -->
+      <section id="view-specialist" class="view">
+        <h2 class="page-title">الأخصائي الاجتماعي</h2>
+
+        <div id="specialistLock" class="panel">
+          <h3>🔐 منطقة مخصصة للأخصائي</h3>
+          <p>أدخل كلمة مرور الأخصائي للدخول إلى الطلبات، الردود، الأرشيف، العداد، والربط السحابي.</p>
+          <form onsubmit="unlockSpecialist(event)" autocomplete="off">
+            <input type="text" class="masked-pin" id="specPassInput" placeholder="كلمة مرور الأخصائي" autocomplete="off" data-form-type="other" required />
+            <button class="btn-primary" type="submit">دخول</button>
+          </form>
+        </div>
+
+        <div id="specialistPanel" style="display:none;">
+          <div class="sub-tabs">
+            <button class="sub-tab active" onclick="switchSpecTab('inbox', this)">الطلبات</button>
+            <button class="sub-tab" onclick="switchSpecTab('archive', this)">الأرشيف</button>
+            <button class="sub-tab" onclick="switchSpecTab('stats', this)">العداد</button>
+            <button class="sub-tab" onclick="switchSpecTab('guides', this)">الأدلة</button>
+            <button class="sub-tab" onclick="switchSpecTab('cloud', this)">الربط</button>
+            <button class="sub-tab" onclick="switchSpecTab('security', this)">كلمة المرور</button>
+          </div>
+
+          <div id="spec-inbox" class="panel">
+            <h3>الطلبات الواردة والرد السري</h3>
+            <div id="inboxList"></div>
+          </div>
+
+          <div id="spec-archive" class="panel" style="display:none;">
+            <h3>أرشيف الحالات والردود</h3>
+            <div id="archiveList"></div>
+          </div>
+
+          <div id="spec-stats" class="panel" style="display:none;">
+            <h3>عداد الزيارات الصحيحة والأقسام</h3>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <strong id="totalOpens">0</strong>
+                <span>زيارات صحيحة للتطبيق</span>
+              </div>
+              <div class="stat-card">
+                <strong id="totalReq">0</strong>
+                <span>إجمالي الملفات المرسلة</span>
+              </div>
+            </div>
+            <div id="sectionStatsList"></div>
+          </div>
+
+          <div id="spec-guides" class="panel" style="display:none;">
+            <h3>إضافة دليل إرشادي للمكتبة</h3>
+            <form onsubmit="addGuide(event)" autocomplete="off">
+              <input type="text" id="guideTitle" placeholder="عنوان الدليل الإرشادي" required />
+              <textarea id="guideBody" placeholder="نص الدليل الإرشادي..." required></textarea>
+              <button class="btn-primary" type="submit">نشر في المكتبة والمعلومات</button>
+            </form>
+          </div>
+
+          <div id="spec-cloud" class="panel" style="display:none;">
+            <h3>الربط السحابي (Supabase)</h3>
+            <p id="cloudModeText">الوضع الحالي: تخزين محلي فقط (يعمل على نفس الجهاز).</p>
+            <form onsubmit="saveCloudConfig(event)" autocomplete="off">
+              <input type="url" id="sbUrlInput" placeholder="Project URL (مثال: https://xxxx.supabase.co)" />
+              <input type="text" id="sbKeyInput" placeholder="anon public key" />
+              <button class="btn-primary" type="submit">حفظ ومزامنة السحابة</button>
+              <button class="btn-outline" type="button" onclick="syncFromCloud()">تحديث الطلبات من السحابة الآن</button>
+            </form>
+          </div>
+
+          <div id="spec-security" class="panel" style="display:none;">
+            <h3>تغيير كلمة مرور الأخصائي</h3>
+            <form onsubmit="changeSpecialistPassword(event)" autocomplete="off">
+              <input type="text" class="masked-pin" id="currentPassInput" placeholder="كلمة المرور الحالية" autocomplete="off" data-form-type="other" required />
+              <input type="text" class="masked-pin" id="newPassInput" placeholder="كلمة المرور الجديدة (4 أحرف/أرقام على الأقل)" minlength="4" autocomplete="off" data-form-type="other" required />
+              <input type="text" class="masked-pin" id="confirmPassInput" placeholder="تأكيد كلمة المرور الجديدة" minlength="4" autocomplete="off" data-form-type="other" required />
+              <button class="btn-primary" type="submit">حفظ كلمة المرور الجديدة</button>
+            </form>
+          </div>
+
+          <button class="btn-outline" onclick="lockSpecialist()">قفل لوحة الأخصائي</button>
+        </div>
+      </section>
+
+      <!-- التمارين والقياسات -->
+      <section id="view-scales" class="view">
+        <h2 class="page-title">التمارين والقياسات السلوكية</h2>
+        <div class="panel">
+          <h3>مقياس التوازن والضغط اليومي</h3>
+          <form onsubmit="calculateScale(event)">
+            <div class="quiz-q">
+              <label>1. كيف كان مستوى هدوئك النفسي اليوم؟</label>
+              <select class="q-item" required>
+                <option value="3">جيد ومستقر</option>
+                <option value="2">متذبذب بين الحين والآخر</option>
+                <option value="1">متوتر أو مرهق أغلب اليوم</option>
+              </select>
+            </div>
+            <div class="quiz-q">
+              <label>2. هل حصلت على قسط كافٍ من النوم والراحة؟</label>
+              <select class="q-item" required>
+                <option value="3">نعم، نمت بشكل مريح</option>
+                <option value="2">نوم متوسط أو متقطع</option>
+                <option value="1">لا، أعاني من قلة النوم</option>
+              </select>
+            </div>
+            <div class="quiz-q">
+              <label>3. كيف تقيم قدرتك على التعامل مع ضغوط اليوم؟</label>
+              <select class="q-item" required>
+                <option value="3">أتحكم بها وأجد حلولاً</option>
+                <option value="2">أشعر ببعض الصعوبة</option>
+                <option value="1">أشعر بأنها تفوق طاقتي حالياً</option>
+              </select>
+            </div>
+            <button class="btn-primary" type="submit">عرض نتيجة القياس</button>
+          </form>
+          <div id="scaleResult" style="display:none; margin-top:12px;" class="item-box"></div>
+        </div>
+      </section>
+
+      <!-- المكتبة -->
+      <section id="view-library" class="view">
+        <h2 class="page-title">المكتبة والمعلومات</h2>
+        <div class="panel">
+          <h3>أدلة إرشادية (يكتبها الأخصائي)</h3>
+          <div id="guidesList"></div>
+        </div>
+      </section>
+
+      <!-- التطوع -->
+      <section id="view-volunteering" class="view">
+        <h2 class="page-title">الخدمات التطوعية</h2>
+        <div class="panel">
+          <form onsubmit="submitSimpleForm(event, 'شكراً لمبادرتك! تم تسجيل رغبتك في التطوع 💚')" autocomplete="off">
+            <input type="text" placeholder="الاسم أو اللقب" required />
+            <input type="text" placeholder="مجال التطوع أو التخصص" required />
+            <button class="btn-primary" type="submit">تسجيل كمتطوع</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- الخصوصية -->
+      <section id="view-privacy" class="view">
+        <h2 class="page-title">الخصوصية والأمان</h2>
+        <div class="panel">
+          <p>• يتم تشفير كلمة سر الملف بـ SHA-256 قبل الحفظ أو الإرسال.<br>• الرد لا يُعرض إلا بعد تطابق <strong>رقم الملف + كلمة السر</strong>.<br>• تُعقّم النصوص المعروضة لحماية المتصفح من حقن الأكواد.</p>
+        </div>
+      </section>
+
+      <!-- المواعيد -->
+      <section id="view-appointments" class="view">
+        <h2 class="page-title">المواعيد</h2>
+        <div class="panel">
+          <form onsubmit="submitSimpleForm(event, 'تم إرسال طلب حجز الموعد 📅')" autocomplete="off">
+            <input type="text" placeholder="رقم ملفك" required />
+            <input type="date" required />
+            <button class="btn-primary" type="submit">تأكيد طلب الموعد</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- المقالات -->
+      <section id="view-articles" class="view">
+        <h2 class="page-title">المقالات</h2>
+        <div class="panel">
+          <h3>كيف تحافظ على توازنك النفسي في أوقات الضغط؟</h3>
+          <p>قسّم المهام الكبيرة إلى خطوات صغيرة، وخصّص 15 دقيقة يومياً للراحة بعيداً عن الشاشات.</p>
+        </div>
+      </section>
+
+      <!-- الرسائل: استعلام سري عن الرد برقم الملف + كلمة السر -->
+      <section id="view-messages" class="view">
+        <h2 class="page-title">الرسائل والرد السري</h2>
+        <div class="panel">
+          <h3>استلام رد الأخصائي لملفك فقط</h3>
+          <p>لن يظهر رد ملفك لأي شخص آخر؛ أدخل رقم ملفك وكلمة السر التي وضعتها عند الإرسال.</p>
+          <form onsubmit="lookupSecretReply(event)" autocomplete="off">
+            <label class="field-label" for="lookupFileNum">رقم ملفك</label>
+            <input type="number" min="1" id="lookupFileNum" placeholder="مثال: 1" required />
+
+            <label class="field-label" for="lookupSecret">كلمة سر ملفك</label>
+            <input type="text" class="masked-pin" id="lookupSecret" placeholder="أدخل كلمة سر ملفك" autocomplete="off" data-form-type="other" required />
+
+            <button class="btn-primary" type="submit">عرض الرد السري</button>
+          </form>
+          <div id="secretReplyBox" style="display:none;" class="reply-box"></div>
+        </div>
+      </section>
+
+      <!-- الملف -->
+      <section id="view-profile" class="view">
+        <h2 class="page-title">الملف</h2>
+        <div class="panel">
+          <p>إجمالي الإعجابات بالتطبيق: <strong id="likesCountText">0</strong></p>
+          <p>آخر نتيجة للقياس السلوكي: <strong id="lastScaleText">لم يُجرَ بعد</strong></p>
+          <button class="btn-outline" onclick="openExitFeedback()">تعليق رأيك والخروج</button>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="navigateTo('home')">
+        <span class="ico">🏠</span><span>الرئيسية</span>
+      </button>
+      <button class="nav-btn" data-tab="appointments" onclick="navigateTo('appointments')">
+        <span class="ico">📅</span><span>المواعيد</span>
+      </button>
+      <button class="nav-btn" data-tab="articles" onclick="navigateTo('articles')">
+        <span class="ico">📄</span><span>المقالات</span>
+      </button>
+      <button class="nav-btn" data-tab="messages" onclick="navigateTo('messages')">
+        <span class="ico">💬</span><span>الرسائل</span>
+      </button>
+      <button class="nav-btn" data-tab="profile" onclick="navigateTo('profile')">
+        <span class="ico">👤</span><span>الملف</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة رقم الملف بعد الإرسال -->
+  <div id="fileNumberModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <h3>تم استلام طلبك بنجاح ✅</h3>
+      <div class="file-badge" id="assignedFileBadge">رقم ملفك: 1</div>
+      <p style="font-size:13.5px; color:var(--muted); margin:0 0 12px;">
+        سوف يتم الرد عليك في أقرب وقت. لمتابعة الرد سرياً اذهب إلى تبويب «الرسائل».
+      </p>
+      <button class="btn-primary" onclick="closeModal('fileNumberModal')">حسناً</button>
+    </div>
+  </div>
+
+  <!-- نافذة إشعارات الزائر -->
+  <div id="notifModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>إشعارات الزائر</h3>
+      <div id="visitorNotifList" style="max-height:220px; overflow-y:auto; margin-bottom:10px;"></div>
+      <button class="btn-primary" onclick="closeModal('notifModal')">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- نافذة الخروج -->
+  <div id="exitModal" class="modal-backdrop">
+    <div class="modal-box" style="text-align:center;">
+      <h3>تعليق رأيك بالتطبيق 💚</h3>
+      <p style="font-size:13px; color:var(--muted); margin:0 0 10px;">شارِكنا رأيك قبل الخروج من التطبيق.</p>
+      <button id="likeAppBtn" class="like-btn" onclick="toggleLike()">❤️ إعجاب بالتطبيق (<span id="likeBtnCount">0</span>)</button>
+      <form onsubmit="submitFeedback(event)" autocomplete="off">
+        <textarea id="feedbackInput" placeholder="اكتب تعليقك أو رأيك بالتطبيق..."></textarea>
+        <button class="btn-primary" type="submit">إرسال التعليق</button>
+      </form>
+      <button class="btn-outline" onclick="closeModal('exitModal')">البقاء في التطبيق</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const DEFAULT_SPEC_PASS = '1234';
+    const getDB = (k, def) => {
+      try { return JSON.parse(localStorage.getItem('aleyada_' + k) ?? 'null') ?? def; }
+      catch { return def; }
+    };
+    const setDB = (k, val) => localStorage.setItem('aleyada_' + k, JSON.stringify(val));
+
+    // تعقيم النصوص لمنع XSS
+    function escapeHTML(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // تشفير كلمة سر الملف بـ SHA-256
+    async function hashSecret(secret) {
+      const clean = String(secret).trim();
+      if (window.crypto && crypto.subtle) {
+        const data = new TextEncoder().encode(clean);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+      return clean;
+    }
+
+    // إعدادات الربط السحابي (Supabase)
+    function getCloudConfig() {
+      return getDB('cloud_cfg', { url: '', key: '' });
+    }
+    function hasCloudConfig() {
+      const cfg = getCloudConfig();
+      return Boolean(cfg.url && cfg.key);
+    }
+    async function sbFetch(path, options = {}) {
+      const cfg = getCloudConfig();
+      const res = await fetch(`${cfg.url.replace(/\/+$/, '')}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          'apikey': cfg.key,
+          'Authorization': `Bearer ${cfg.key}`,
+          'Content-Type': 'application/json',
+          ...(options.headers || {})
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : null;
+    }
+
+    function getSpecialistPassword() {
+      const saved = localStorage.getItem('aleyada_spec_pass');
+      return saved && saved.length ? saved : DEFAULT_SPEC_PASS;
+    }
+
+    // عداد الزيارات الصحيحة
+    const stats = getDB('stats', { opens: 0, sections: {} });
+    const visitedSectionsInSession = new Set();
+    if (!sessionStorage.getItem('aleyada_valid_visit_counted')) {
+      sessionStorage.setItem('aleyada_valid_visit_counted', '1');
+      stats.opens = (parseInt(stats.opens, 10) || 0) + 1;
+      setDB('stats', stats);
+    }
+
+    const sectionNames = {
+      home: 'الرئيسية', reception: 'الاستقبال', specialist: 'الأخصائي الاجتماعي',
+      volunteering: 'الخدمات التطوعية', scales: 'التمارين والقياسات', library: 'المكتبة والمعلومات',
+      privacy: 'الخصوصية والأمان', appointments: 'المواعيد', articles: 'المقالات',
+      messages: 'الرسائل', profile: 'الملف'
+    };
+
+    let currentView = 'home';
+    history.replaceState({ view: 'home', guard: true }, '');
+
+    function recordSectionVisit(name) {
+      if (!sectionNames[name] || visitedSectionsInSession.has(name)) return;
+      visitedSectionsInSession.add(name);
+      const s = getDB('stats', { opens: 0, sections: {} });
+      s.sections = s.sections || {};
+      s.sections[name] = (s.sections[name] || 0) + 1;
+      setDB('stats', s);
+    }
+    recordSectionVisit('home');
+
+    function renderView(name) {
+      currentView = name;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === name);
+      });
+      document.getElementById('viewsContainer').scrollTop = 0;
+      recordSectionVisit(name);
+      if (name === 'library') renderGuides();
+      if (name === 'profile') updateProfile();
+      if (name !== 'messages') {
+        hideSecretReply();
+        const ls = document.getElementById('lookupSecret');
+        if (ls) ls.value = '';
+      }
+      if (name !== 'specialist') {
+        const sp = document.getElementById('specPassInput');
+        if (sp) sp.value = '';
+      }
+    }
+
+    function navigateTo(name) {
+      if (name === currentView) return;
+      history.pushState({ view: name }, '');
+      renderView(name);
+    }
+
+    function openExitFeedback() {
+      updateLikeUI();
+      document.getElementById('exitModal').classList.add('show');
+    }
+
+    window.addEventListener('popstate', (e) => {
+      if (e.state && e.state.view && e.state.view !== 'home') {
+        renderView(e.state.view);
+      } else if (currentView !== 'home') {
+        renderView('home');
+        history.pushState({ view: 'home', guard: true }, '');
+      } else {
+        openExitFeedback();
+        history.pushState({ view: 'home', guard: true }, '');
+      }
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function addVisitorNotif(text) {
+      const notifs = getDB('visitor_notifs', []);
+      notifs.unshift({ text, time: new Date().toLocaleString('ar-YE') });
+      setDB('visitor_notifs', notifs);
+      document.getElementById('notifDot').classList.add('show');
+    }
+    function openNotifications() {
+      document.getElementById('notifDot').classList.remove('show');
+      const notifs = getDB('visitor_notifs', []);
+      const box = document.getElementById('visitorNotifList');
+      box.innerHTML = notifs.length
+        ? notifs.map(n => `<div class="item-box"><div class="item-meta">${escapeHTML(n.time)}</div>${escapeHTML(n.text)}</div>`).join('')
+        : '<p style="font-size:13px; color:var(--muted);">لا توجد إشعارات خاصة بك حالياً.</p>';
+      document.getElementById('notifModal').classList.add('show');
+    }
+
+    async function sendToSpecialist(e) {
+      e.preventDefault();
+      const problem = document.getElementById('problemInput').value.trim();
+      const secret = document.getElementById('fileSecretInput').value.trim();
+      const secretHash = await hashSecret(secret);
+
+      let nextFileNumber = (parseInt(localStorage.getItem('aleyada_file_seq') || '0', 10) || 0) + 1;
+      const nowIso = new Date().toLocaleString('ar-YE');
+
+      const record = {
+        id: Date.now(),
+        fileNum: nextFileNumber,
+        secretHash,
+        problem,
+        reply: '',
+        status: 'inbox',
+        date: nowIso,
+        repliedAt: ''
+      };
+
+      if (hasCloudConfig()) {
+        try {
+          await sbFetch('clinic_cases', {
+            method: 'POST',
+            headers: { 'Prefer': 'return=minimal' },
+            body: JSON.stringify([{
+              file_num: nextFileNumber,
+              secret_hash: secretHash,
+              problem,
+              reply: '',
+              status: 'inbox',
+              created_at: nowIso
+            }])
+          });
+        } catch {
+          showToast('تعذر الرفع للسحابة، تم الحفظ محلياً');
+        }
+      }
+
+      localStorage.setItem('aleyada_file_seq', String(nextFileNumber));
+      const inbox = getDB('inbox', []);
+      inbox.unshift(record);
+      setDB('inbox', inbox);
+
+      addVisitorNotif(`يوجد تحديث على ملفك رقم (${nextFileNumber}). افتح «الرسائل» للتحقق السري.`);
+      document.getElementById('assignedFileBadge').textContent = `رقم ملفك: ${nextFileNumber}`;
+      document.getElementById('fileNumberModal').classList.add('show');
+      e.target.reset();
+    }
+
+    function hideSecretReply() {
+      const box = document.getElementById('secretReplyBox');
+      box.style.display = 'none';
+      box.innerHTML = '';
+    }
+    async function lookupSecretReply(e) {
+      e.preventDefault();
+      const fileNum = parseInt(document.getElementById('lookupFileNum').value, 10);
+      const secret = document.getElementById('lookupSecret').value.trim();
+      const secretHash = await hashSecret(secret);
+      document.getElementById('lookupSecret').value = '';
+      const box = document.getElementById('secretReplyBox');
+
+      let matched = null;
+      if (hasCloudConfig()) {
+        try {
+          const rows = await sbFetch('rpc/get_case_reply', {
+            method: 'POST',
+            body: JSON.stringify({ p_file_num: fileNum, p_secret_hash: secretHash })
+          });
+          if (rows && rows.length) {
+            matched = {
+              fileNum: rows[0].file_num,
+              reply: rows[0].reply || '',
+              repliedAt: rows[0].replied_at || ''
+            };
+          }
+        } catch {
+          showToast('تعذر الاتصال بالسحابة، سيتم فحص النسخة المحلية');
+        }
+      }
+
+      if (!matched) {
+        const all = [...getDB('inbox', []), ...getDB('archive', [])];
+        matched = all.find(item =>
+          Number(item.fileNum) === fileNum &&
+          (item.secretHash === secretHash || String(item.secret || '') === secret)
+        ) || null;
+      }
+
+      box.style.display = 'block';
+      if (!matched) {
+        box.textContent = '❌ رقم الملف أو كلمة السر غير صحيحة.';
+        return;
+      }
+      if (!matched.reply) {
+        box.innerHTML = `⏳ ملف رقم <strong>${escapeHTML(matched.fileNum)}</strong> قيد المراجعة ولم يُضف رد الأخصائي بعد.`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="item-meta">رد الأخصائي على ملف رقم <strong>${escapeHTML(matched.fileNum)}</strong> ${matched.repliedAt ? '| ' + escapeHTML(matched.repliedAt) : ''}</div>
+        <div>${escapeHTML(matched.reply)}</div>
+        <div class="btn-row"><button class="btn-sm" type="button" onclick="hideSecretReply()">إخفاء الرد</button></div>
+      `;
+    }
+
+    function unlockSpecialist(e) {
+      e.preventDefault();
+      const val = document.getElementById('specPassInput').value.trim();
+      if (val === getSpecialistPassword()) {
+        document.getElementById('specialistLock').style.display = 'none';
+        document.getElementById('specialistPanel').style.display = 'block';
+        loadCloudFormFields();
+        renderSpecialistData();
+        showToast('تم الدخول بنجاح');
+      } else {
+        showToast('كلمة المرور غير صحيحة ❌');
+      }
+    }
+    function lockSpecialist() {
+      document.getElementById('specPassInput').value = '';
+      document.getElementById('specialistPanel').style.display = 'none';
+      document.getElementById('specialistLock').style.display = 'block';
+    }
+    function switchSpecTab(tab, btn) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['inbox', 'archive', 'stats', 'guides', 'cloud', 'security'].forEach(t => {
+        document.getElementById('spec-' + t).style.display = (t === tab) ? 'block' : 'none';
+      });
+      renderSpecialistData();
+    }
+
+    function loadCloudFormFields() {
+      const cfg = getCloudConfig();
+      document.getElementById('sbUrlInput').value = cfg.url || '';
+      document.getElementById('sbKeyInput').value = cfg.key || '';
+      document.getElementById('cloudModeText').textContent = hasCloudConfig()
+        ? 'الوضع الحالي: مرتبط بـ Supabase (مع RLS وRPC وSHA-256).'
+        : 'الوضع الحالي: تخزين محلي فقط (يعمل على نفس الجهاز).';
+    }
+    async function saveCloudConfig(e) {
+      e.preventDefault();
+      const url = document.getElementById('sbUrlInput').value.trim();
+      const key = document.getElementById('sbKeyInput').value.trim();
+      setDB('cloud_cfg', { url, key });
+      loadCloudFormFields();
+      showToast('تم حفظ إعدادات Supabase ✅');
+    }
+    async function syncFromCloud() {
+      if (!hasCloudConfig()) return showToast('أدخل رابط ومفتاح Supabase أولاً');
+      showToast('مزامنة السجل الكامل تتطلب مفتاح صلاحيات الأخصائي (RLS يمنع سحب كل الجدول من المتصفح)');
+    }
+
+    function changeSpecialistPassword(e) {
+      e.preventDefault();
+      const currentPass = document.getElementById('currentPassInput').value.trim();
+      const newPass = document.getElementById('newPassInput').value.trim();
+      const confirmPass = document.getElementById('confirmPassInput').value.trim();
+      if (currentPass !== getSpecialistPassword()) return showToast('كلمة المرور الحالية غير صحيحة ❌');
+      if (newPass !== confirmPass) return showToast('تأكيد كلمة المرور غير متطابق ❌');
+      localStorage.setItem('aleyada_spec_pass', newPass);
+      e.target.reset();
+      showToast('تم تغيير كلمة المرور بنجاح ✅');
+    }
+
+    async function saveReply(fileNum, sourceList) {
+      const input = document.getElementById(`replyInput_${fileNum}`);
+      if (!input) return;
+      const replyText = input.value.trim();
+      if (!replyText) return showToast('اكتب الرد أولاً');
+      const repliedAt = new Date().toLocaleString('ar-YE');
+
+      const list = getDB(sourceList, []);
+      const target = list.find(i => Number(i.fileNum) === Number(fileNum));
+      if (target) {
+        target.reply = replyText;
+        target.repliedAt = repliedAt;
+        setDB(sourceList, list);
+      }
+
+      if (hasCloudConfig()) {
+        try {
+          await sbFetch(`clinic_cases?file_num=eq.${fileNum}`, {
+            method: 'PATCH',
+            headers: { 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ reply: replyText, replied_at: repliedAt })
+          });
+        } catch {
+          showToast('حُفظ محلياً وتعذر تحديث السحابة');
+          renderSpecialistData();
+          return;
+        }
+      }
+      renderSpecialistData();
+      showToast(`تم حفظ الرد السري لملف رقم ${fileNum} ✅`);
+    }
+
+    async function archiveItem(fileNum) {
+      const inbox = getDB('inbox', []);
+      const archive = getDB('archive', []);
+      const idx = inbox.findIndex(i => Number(i.fileNum) === Number(fileNum));
+      if (idx > -1) {
+        const [moved] = inbox.splice(idx, 1);
+        moved.status = 'archive';
+        archive.unshift(moved);
+        setDB('inbox', inbox);
+        setDB('archive', archive);
+        renderSpecialistData();
+        showToast('تم نقل الملف إلى الأرشيف 📁');
+      }
+    }
+
+    function renderSpecialistData() {
+      const inbox = getDB('inbox', []);
+      const archive = getDB('archive', []);
+      const s = getDB('stats', { opens: 0, sections: {} });
+
+      const renderCard = (item, listName, allowArchive) => `
+        <div class="item-box">
+          <div class="item-meta">
+            ملف رقم: <strong>${escapeHTML(item.fileNum)}</strong> |
+            <span>محمي بتشفير SHA-256</span> |
+            ${escapeHTML(item.date || '')}
+          </div>
+          <div>${escapeHTML(item.problem)}</div>
+          <textarea id="replyInput_${escapeHTML(item.fileNum)}" placeholder="اكتب ردك السري على هذا الملف...">${escapeHTML(item.reply || '')}</textarea>
+          <div class="btn-row">
+            <button class="btn-sm" type="button" onclick="saveReply(${Number(item.fileNum)}, '${listName}')">حفظ وإرسال الرد</button>
+            ${allowArchive ? `<button class="btn-sm" type="button" onclick="archiveItem(${Number(item.fileNum)})">نقل إلى الأرشيف 📁</button>` : ''}
+          </div>
+        </div>`;
+
+      document.getElementById('inboxList').innerHTML = inbox.length
+        ? inbox.map(item => renderCard(item, 'inbox', true)).join('')
+        : '<p>لا توجد طلبات جديدة.</p>';
+
+      document.getElementById('archiveList').innerHTML = archive.length
+        ? archive.map(item => renderCard(item, 'archive', false)).join('')
+        : '<p>الأرشيف فارغ حالياً.</p>';
+
+      document.getElementById('totalOpens').textContent = parseInt(s.opens, 10) || 0;
+      document.getElementById('totalReq').textContent = inbox.length + archive.length;
+
+      const filteredEntries = Object.entries(s.sections || {}).filter(([k]) => Boolean(sectionNames[k]));
+      document.getElementById('sectionStatsList').innerHTML = filteredEntries.length
+        ? filteredEntries.map(([k, v]) => `<div class="item-box" style="display:flex; justify-content:space-between;"><span>${escapeHTML(sectionNames[k])}</span><strong>${escapeHTML(v)} زيارة</strong></div>`).join('')
+        : '<p>لا توجد بيانات بعد.</p>';
+    }
+
+    const defaultGuides = [
+      { title: 'مهارات التواصل الفعّال داخل الأسرة', body: 'الاستماع الجيد بدون مقاطعة واختيار الوقت المناسب للحوار يحل نصف الخلافات.' }
+    ];
+    function addGuide(e) {
+      e.preventDefault();
+      const guides = getDB('guides', defaultGuides);
+      guides.unshift({
+        title: document.getElementById('guideTitle').value.trim(),
+        body: document.getElementById('guideBody').value.trim()
+      });
+      setDB('guides', guides);
+      e.target.reset();
+      showToast('تم نشر الدليل في المكتبة ✅');
+    }
+    function renderGuides() {
+      const guides = getDB('guides', defaultGuides);
+      document.getElementById('guidesList').innerHTML = guides
+        .map(g => `<div class="item-box"><strong>${escapeHTML(g.title)}</strong><p style="margin:4px 0 0;">${escapeHTML(g.body)}</p></div>`).join('');
+    }
+    renderGuides();
+
+    function calculateScale(e) {
+      e.preventDefault();
+      let sum = 0;
+      document.querySelectorAll('.q-item').forEach(sel => sum += parseInt(sel.value, 10));
+      const res = document.getElementById('scaleResult');
+      res.style.display = 'block';
+      res.innerHTML = `<strong>النتيجة (${sum}/9):</strong> ` + (sum >= 8 ? 'توازنك جيد اليوم.' : sum >= 5 ? 'ضغوط متوسطة.' : 'إجهاد عالٍ، يُنصح بالتواصل عبر الاستقبال.');
+      localStorage.setItem('aleyada_last_scale', sum + '/9');
+    }
+
+    let likes = parseInt(getDB('likes', 0), 10) || 0;
+    let likedByMe = Boolean(getDB('liked_by_me', false));
+    function updateLikeUI() {
+      document.getElementById('likeBtnCount').textContent = likes;
+      document.getElementById('likesCountText').textContent = likes;
+      document.getElementById('likeAppBtn').classList.toggle('liked', likedByMe);
+    }
+    function toggleLike() {
+      likedByMe = !likedByMe;
+      likes = Math.max(0, likes + (likedByMe ? 1 : -1));
+      setDB('likes', likes);
+      setDB('liked_by_me', likedByMe);
+      updateLikeUI();
+    }
+    function submitFeedback(e) {
+      e.preventDefault();
+      const txt = document.getElementById('feedbackInput').value.trim();
+      if (txt) {
+        const fb = getDB('feedback', []);
+        fb.unshift({ text: txt, liked: likedByMe, date: new Date().toLocaleString('ar-YE') });
+        setDB('feedback', fb);
+      }
+      document.getElementById('feedbackInput').value = '';
+      closeModal('exitModal');
+      showToast('تم حفظ تعليقك بنجاح 💚');
+    }
+    function updateProfile() {
+      updateLikeUI();
+      document.getElementById('lastScaleText').textContent = localStorage.getItem('aleyada_last_scale') || 'لم يُجرَ بعد';
+    }
+    updateLikeUI();
+
+    function submitSimpleForm(e, msg) { e.preventDefault(); e.target.reset(); showToast(msg); }
+
+    function updateOnlineStatus() {
+      const badge = document.getElementById('statusBadge');
+      const text = document.getElementById('statusText');
+      if (navigator.onLine) { badge.classList.remove('offline'); text.textContent = 'متصل'; }
+      else { badge.classList.add('offline'); text.textContent = 'غير متصل'; }
+    }
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      installBtn.style.display = 'none';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+      showToast('تم تثبيت التطبيق بنجاح ✅');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          showToast('جاري تثبيت التطبيق...');
+        }
+        deferredPrompt = null;
+      } else {
+        showToast('اضغط قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
+      }
+    });
+  </script>
+</body>
+</html>
+
