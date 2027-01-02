@@ -1,26 +1,25 @@
 {
   "name": "العيادة الاجتماعية",
   "short_name": "العيادة الاجتماعية",
-  "description": "مساحتك الآمنة لحياة أفضل - منصة إرشاد ودعم اجتماعي",
+  "description": "مساحتك الآمنة لحياة أفضل - منصة العيادة الاجتماعية للتوعية والخدمات المحلية.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#2f6f55",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#faf6ef",
-  "theme_color": "#1f5c3a",
   "icons": [
     {
-      "src": "images/1798134823989_(1).jpg",
+      "src": "/images/logo.png",
       "sizes": "192x192",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "images/1798134823989_(1).jpg",
+      "src": "/images/logo.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
